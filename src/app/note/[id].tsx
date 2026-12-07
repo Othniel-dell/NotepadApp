@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  KeyboardAvoidingView,
+  Keyboard,
   Modal,
   Platform,
   Pressable,
@@ -13,7 +13,7 @@ import {
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNotepad } from '@/context/NotepadContext';
 import { ChecklistItem, VoiceMemo } from '@/types/notepad';
 import { formatEditorDate } from '@/utils/date';
@@ -25,6 +25,7 @@ import { VoiceRecorderModal } from '@/components/VoiceRecorderModal';
 export default function NoteEditorScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const {
     notes,
     folders,
@@ -72,6 +73,27 @@ export default function NoteEditorScreen() {
   );
   const [folderModalOpen, setFolderModalOpen] = useState(false);
   const [recorderOpen, setRecorderOpen] = useState(false);
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+
+  useEffect(() => {
+    const showEvent =
+      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEvent =
+      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+
+    const showSub = Keyboard.addListener(showEvent, (e) => {
+      setKeyboardHeight(e.endCoordinates.height);
+    });
+    const hideSub = Keyboard.addListener(hideEvent, () => {
+      setKeyboardHeight(0);
+    });
+
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
 
   const isEmpty =
     title.trim().length === 0 &&
@@ -202,7 +224,7 @@ export default function NoteEditorScreen() {
   return (
     <SafeAreaView
       style={[styles.container, { backgroundColor: colors.background }]}
-      edges={['top', 'bottom']}
+      edges={['top']}
     >
       <View style={styles.topBar}>
         <Pressable
@@ -255,14 +277,13 @@ export default function NoteEditorScreen() {
         </View>
       </View>
 
-      <KeyboardAvoidingView
-        style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
+      <View style={[styles.flex, { paddingBottom: keyboardHeight }]}>
         <ScrollView
+          ref={scrollRef}
           style={styles.flex}
           contentContainerStyle={styles.editorContent}
           keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="interactive"
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.metaRow}>
@@ -384,7 +405,13 @@ export default function NoteEditorScreen() {
             placeholderTextColor={colors.textMuted}
             style={[styles.bodyInput, { color: colors.textPrimary }]}
             multiline
+            scrollEnabled={false}
             textAlignVertical="top"
+            onContentSizeChange={() => {
+              if (keyboardHeight > 0) {
+                scrollRef.current?.scrollToEnd({ animated: false });
+              }
+            }}
           />
         </ScrollView>
 
@@ -394,6 +421,8 @@ export default function NoteEditorScreen() {
             {
               borderTopColor: colors.borderSubtle,
               backgroundColor: colors.background,
+              paddingBottom:
+                keyboardHeight > 0 ? 10 : Math.max(insets.bottom, 10),
             },
           ]}
         >
@@ -408,7 +437,10 @@ export default function NoteEditorScreen() {
             </Text>
           </Pressable>
           <Pressable
-            onPress={() => setRecorderOpen(true)}
+            onPress={() => {
+              Keyboard.dismiss();
+              setRecorderOpen(true);
+            }}
             style={styles.toolbarBtn}
           >
             <Ionicons
@@ -421,7 +453,7 @@ export default function NoteEditorScreen() {
             </Text>
           </Pressable>
         </View>
-      </KeyboardAvoidingView>
+      </View>
 
       <VoiceRecorderModal
         visible={recorderOpen}
