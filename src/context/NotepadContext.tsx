@@ -13,6 +13,7 @@ import {
   Folder,
   Note,
   TodoItem,
+  VoiceMemo,
 } from '@/types/notepad';
 import {
   DEFAULT_SETTINGS,
@@ -32,6 +33,7 @@ interface NoteUpsertInput {
   title: string;
   content: string;
   checklist: ChecklistItem[];
+  voiceMemos?: VoiceMemo[];
   folderId: string | null;
   pinned?: boolean;
 }
@@ -50,7 +52,7 @@ interface NotepadContextValue {
   toggleNotePin: (ids: string[], pinned?: boolean) => void;
   moveNotesToFolder: (ids: string[], folderId: string | null) => void;
   toggleNoteChecklistItem: (noteId: string, itemId: string) => void;
-  addTodo: (text: string) => void;
+  addTodo: (text: string, voiceMemo?: VoiceMemo | null) => void;
   toggleTodo: (id: string) => void;
   updateTodoText: (id: string, text: string) => void;
   deleteTodo: (id: string) => void;
@@ -115,6 +117,7 @@ export function NotepadProvider({ children }: { children: React.ReactNode }) {
             title: input.title,
             content: input.content,
             checklist: input.checklist,
+            voiceMemos: input.voiceMemos ?? existing.voiceMemos ?? [],
             folderId: input.folderId,
             pinned: input.pinned ?? existing.pinned,
             updatedAt: now,
@@ -124,6 +127,7 @@ export function NotepadProvider({ children }: { children: React.ReactNode }) {
             title: input.title,
             content: input.content,
             checklist: input.checklist,
+            voiceMemos: input.voiceMemos ?? [],
             folderId: input.folderId,
             pinned: input.pinned ?? false,
             createdAt: now,
@@ -144,6 +148,7 @@ export function NotepadProvider({ children }: { children: React.ReactNode }) {
         title: input.title,
         content: input.content,
         checklist: input.checklist,
+        voiceMemos: input.voiceMemos ?? [],
         folderId: input.folderId,
         pinned: input.pinned ?? false,
         createdAt: now,
@@ -212,15 +217,16 @@ export function NotepadProvider({ children }: { children: React.ReactNode }) {
   );
 
   const addTodo = useCallback(
-    (text: string) => {
+    (text: string, voiceMemo?: VoiceMemo | null) => {
       const trimmed = text.trim();
-      if (!trimmed) return;
+      if (!trimmed && !voiceMemo) return;
       triggerHaptic('light');
       const now = Date.now();
       const item: TodoItem = {
         id: createId(),
-        text: trimmed,
+        text: trimmed || 'Voice to-do',
         done: false,
+        voiceMemo: voiceMemo ?? null,
         createdAt: now,
         updatedAt: now,
       };

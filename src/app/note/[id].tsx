@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Alert,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -16,9 +15,12 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNotepad } from '@/context/NotepadContext';
-import { ChecklistItem } from '@/types/notepad';
+import { ChecklistItem, VoiceMemo } from '@/types/notepad';
 import { formatEditorDate } from '@/utils/date';
 import { createId } from '@/utils/id';
+import { confirmDelete } from '@/utils/confirm';
+import { VoiceClipPlayer } from '@/components/VoiceClipPlayer';
+import { VoiceRecorderModal } from '@/components/VoiceRecorderModal';
 
 export default function NoteEditorScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -41,6 +43,7 @@ export default function NoteEditorScreen() {
 
   const noteIdRef = useRef<string>(existingNote?.id ?? createId());
   const hasSavedRef = useRef<boolean>(Boolean(existingNote));
+  const isDeletingRef = useRef<boolean>(false);
 
   const initialFolderId = useMemo(() => {
     if (existingNote) return existingNote.folderId;
@@ -59,27 +62,35 @@ export default function NoteEditorScreen() {
   const [checklist, setChecklist] = useState<ChecklistItem[]>(
     existingNote?.checklist ?? []
   );
+  const [voiceMemos, setVoiceMemos] = useState<VoiceMemo[]>(
+    existingNote?.voiceMemos ?? []
+  );
   const [folderId, setFolderId] = useState<string | null>(initialFolderId);
   const [pinned, setPinned] = useState<boolean>(existingNote?.pinned ?? false);
   const [updatedAt, setUpdatedAt] = useState<number>(
     () => existingNote?.updatedAt ?? Date.now()
   );
   const [folderModalOpen, setFolderModalOpen] = useState(false);
+  const [recorderOpen, setRecorderOpen] = useState(false);
 
   const isEmpty =
     title.trim().length === 0 &&
     content.trim().length === 0 &&
-    checklist.length === 0;
+    checklist.length === 0 &&
+    voiceMemos.length === 0;
 
   useEffect(() => {
+    if (isDeletingRef.current) return;
     if (isEmpty && !hasSavedRef.current) return;
 
     const timer = setTimeout(() => {
+      if (isDeletingRef.current) return;
       const saved = upsertNote({
         id: noteIdRef.current,
         title,
         content,
         checklist,
+        voiceMemos,
         folderId,
         pinned,
       });
@@ -88,38 +99,55 @@ export default function NoteEditorScreen() {
     }, 220);
 
     return () => clearTimeout(timer);
-  }, [title, content, checklist, folderId, pinned, isEmpty, upsertNote]);
+  }, [
+    title,
+    content,
+    checklist,
+    voiceMemos,
+    folderId,
+    pinned,
+    isEmpty,
+    upsertNote,
+  ]);
+
+  const goBackSafely = () => {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/');
+    }
+  };
 
   const handleBack = () => {
-    if (!isEmpty || hasSavedRef.current) {
+    if (!isDeletingRef.current && (!isEmpty || hasSavedRef.current)) {
       upsertNote({
         id: noteIdRef.current,
         title,
         content,
         checklist,
+        voiceMemos,
         folderId,
         pinned,
       });
     }
-    router.back();
+    goBackSafely();
   };
 
   const handleDelete = () => {
     if (!hasSavedRef.current && isEmpty) {
-      router.back();
+      isDeletingRef.current = true;
+      goBackSafely();
       return;
     }
-    Alert.alert('Delete note', 'Are you sure you want to delete this note?', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: () => {
-          deleteNotes([noteIdRef.current]);
-          router.back();
-        },
-      },
-    ]);
+    confirmDelete(
+      'Delete note',
+      'Are you sure you want to delete this note?',
+      () => {
+        isDeletingRef.current = true;
+        deleteNotes([noteIdRef.current]);
+        goBackSafely();
+      }
+    );
   };
 
   const handleShare = async () => {
@@ -333,6 +361,22 @@ export default function NoteEditorScreen() {
             </View>
           )}
 
+          {voiceMemos.length > 0 && (
+            <View style={styles.voiceSection}>
+              {voiceMemos.map((memo) => (
+                <VoiceClipPlayer
+                  key={memo.id}
+                  memo={memo}
+                  onDelete={() =>
+                    setVoiceMemos((prev) =>
+                      prev.filter((m) => m.id !== memo.id)
+                    )
+                  }
+                />
+              ))}
+            </View>
+          )}
+
           <TextInput
             value={content}
             onChangeText={setContent}
@@ -360,11 +404,30 @@ export default function NoteEditorScreen() {
               color={colors.textSecondary}
             />
             <Text style={[styles.toolbarText, { color: colors.textSecondary }]}>
-              Add checklist item
+              Checklist
+            </Text>
+          </Pressable>
+          <Pressable
+            onPress={() => setRecorderOpen(true)}
+            style={styles.toolbarBtn}
+          >
+            <Ionicons
+              name="mic-outline"
+              size={20}
+              color={colors.accent}
+            />
+            <Text style={[styles.toolbarText, { color: colors.accent }]}>
+              Voice note
             </Text>
           </Pressable>
         </View>
       </KeyboardAvoidingView>
+
+      <VoiceRecorderModal
+        visible={recorderOpen}
+        onClose={() => setRecorderOpen(false)}
+        onSave={(memo) => setVoiceMemos((prev) => [...prev, memo])}
+      />
 
       <Modal
         visible={folderModalOpen}
@@ -506,6 +569,10 @@ const styles = StyleSheet.create({
     marginBottom: 14,
     gap: 8,
   },
+  voiceSection: {
+    marginBottom: 14,
+    gap: 8,
+  },
   checkRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -554,6 +621,7 @@ const styles = StyleSheet.create({
   bottomToolbar: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 18,
     borderTopWidth: StyleSheet.hairlineWidth,
     paddingHorizontal: 16,
     paddingVertical: 10,

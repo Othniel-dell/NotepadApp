@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useNotepad } from '@/context/NotepadContext';
 import { TodoItem } from '@/types/notepad';
+import { VoiceClipPlayer } from '@/components/VoiceClipPlayer';
 
 interface TodoRowProps {
   todo: TodoItem;
@@ -23,50 +24,61 @@ export function TodoRow({ todo, onToggle, onDelete }: TodoRowProps) {
         },
       ]}
     >
-      <View
-        style={[
-          styles.checkbox,
-          { borderColor: colors.checkboxBorder },
-          todo.done && {
-            backgroundColor: colors.accent,
-            borderColor: colors.accent,
-          },
-        ]}
-      >
-        {todo.done && <Ionicons name="checkmark" size={14} color="#FFFFFF" />}
+      <View style={styles.topLine}>
+        <View
+          style={[
+            styles.checkbox,
+            { borderColor: colors.checkboxBorder },
+            todo.done && {
+              backgroundColor: colors.accent,
+              borderColor: colors.accent,
+            },
+          ]}
+        >
+          {todo.done && <Ionicons name="checkmark" size={14} color="#FFFFFF" />}
+        </View>
+
+        <Text
+          style={[
+            styles.text,
+            { color: colors.textPrimary },
+            todo.done && [styles.textDone, { color: colors.textMuted }],
+          ]}
+          numberOfLines={3}
+        >
+          {todo.text}
+        </Text>
+
+        <Pressable
+          onPress={onDelete}
+          hitSlop={10}
+          style={styles.deleteBtn}
+          accessibilityLabel="Delete to-do"
+        >
+          <Ionicons name="close" size={18} color={colors.textMuted} />
+        </Pressable>
       </View>
 
-      <Text
-        style={[
-          styles.text,
-          { color: colors.textPrimary },
-          todo.done && [styles.textDone, { color: colors.textMuted }],
-        ]}
-        numberOfLines={3}
-      >
-        {todo.text}
-      </Text>
-
-      <Pressable
-        onPress={onDelete}
-        hitSlop={10}
-        style={styles.deleteBtn}
-        accessibilityLabel="Delete to-do"
-      >
-        <Ionicons name="close" size={18} color={colors.textMuted} />
-      </Pressable>
+      {todo.voiceMemo && (
+        <View style={styles.voiceWrap}>
+          <VoiceClipPlayer memo={todo.voiceMemo} compact />
+        </View>
+      )}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   row: {
-    flexDirection: 'row',
-    alignItems: 'center',
     borderRadius: 14,
     paddingHorizontal: 14,
     paddingVertical: 14,
     marginBottom: 10,
+    gap: 10,
+  },
+  topLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 12,
   },
   checkbox: {
@@ -87,5 +99,8 @@ const styles = StyleSheet.create({
   },
   deleteBtn: {
     padding: 4,
+  },
+  voiceWrap: {
+    paddingLeft: 34,
   },
 });

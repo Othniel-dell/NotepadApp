@@ -1,7 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   Pressable,
   StyleSheet,
   Text,
@@ -13,6 +12,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNotepad } from '@/context/NotepadContext';
 import { Note } from '@/types/notepad';
+import { confirmDelete } from '@/utils/confirm';
 import { MasonryGrid } from '@/components/MasonryGrid';
 import { FAB } from '@/components/FAB';
 import { FolderPickerModal } from '@/components/FolderPickerModal';
@@ -120,20 +120,13 @@ export default function NotesScreen() {
 
   const handleDeleteSelected = () => {
     const count = selectedIds.size;
-    Alert.alert(
+    confirmDelete(
       'Delete notes',
       `Delete ${count} selected note${count === 1 ? '' : 's'}?`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Delete',
-          style: 'destructive',
-          onPress: () => {
-            deleteNotes(Array.from(selectedIds));
-            setSelectedIds(new Set());
-          },
-        },
-      ]
+      () => {
+        deleteNotes(Array.from(selectedIds));
+        setSelectedIds(new Set());
+      }
     );
   };
 

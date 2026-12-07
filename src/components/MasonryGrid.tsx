@@ -21,6 +21,9 @@ function estimateCardWeight(note: Note): number {
   if (note.checklist.length > 0) {
     weight += Math.min(note.checklist.length, 4) * 24;
   }
+  if (note.voiceMemos && note.voiceMemos.length > 0) {
+    weight += 28;
+  }
   if (note.content.trim()) {
     const lines = Math.min(4, Math.ceil(note.content.length / 26));
     weight += lines * 19;

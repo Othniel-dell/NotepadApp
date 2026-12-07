@@ -4,11 +4,20 @@ export interface ChecklistItem {
   done: boolean;
 }
 
+export interface VoiceMemo {
+  id: string;
+  uri: string;
+  durationMs: number;
+  waveform?: number[];
+  createdAt: number;
+}
+
 export interface Note {
   id: string;
   title: string;
   content: string;
   checklist: ChecklistItem[];
+  voiceMemos?: VoiceMemo[];
   folderId: string | null;
   pinned: boolean;
   createdAt: number;
@@ -19,6 +28,7 @@ export interface TodoItem {
   id: string;
   text: string;
   done: boolean;
+  voiceMemo?: VoiceMemo | null;
   createdAt: number;
   updatedAt: number;
 }

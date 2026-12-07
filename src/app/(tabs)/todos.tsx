@@ -16,6 +16,9 @@ import { useNotepad } from '@/context/NotepadContext';
 import { TodoRow } from '@/components/TodoRow';
 import { FAB } from '@/components/FAB';
 import { SettingsModal } from '@/components/SettingsModal';
+import { VoiceClipPlayer } from '@/components/VoiceClipPlayer';
+import { VoiceRecorderModal } from '@/components/VoiceRecorderModal';
+import { VoiceMemo } from '@/types/notepad';
 
 export default function TodosScreen() {
   const {
@@ -34,6 +37,10 @@ export default function TodosScreen() {
   const [showCompleted, setShowCompleted] = useState(true);
   const [addModalVisible, setAddModalVisible] = useState(false);
   const [newTodoText, setNewTodoText] = useState('');
+  const [pendingVoiceMemo, setPendingVoiceMemo] = useState<VoiceMemo | null>(
+    null
+  );
+  const [recorderVisible, setRecorderVisible] = useState(false);
   const [settingsVisible, setSettingsVisible] = useState(false);
 
   const { activeTodos, completedTodos } = useMemo(() => {
@@ -49,9 +56,10 @@ export default function TodosScreen() {
 
   const handleAdd = () => {
     const trimmed = newTodoText.trim();
-    if (!trimmed) return;
-    addTodo(trimmed);
+    if (!trimmed && !pendingVoiceMemo) return;
+    addTodo(trimmed, pendingVoiceMemo);
     setNewTodoText('');
+    setPendingVoiceMemo(null);
     setAddModalVisible(false);
   };
 
@@ -258,39 +266,76 @@ export default function TodosScreen() {
                 blurOnSubmit
                 onSubmitEditing={handleAdd}
               />
+
+              {pendingVoiceMemo && (
+                <View style={styles.pendingVoice}>
+                  <VoiceClipPlayer
+                    memo={pendingVoiceMemo}
+                    compact
+                    onDelete={() => setPendingVoiceMemo(null)}
+                  />
+                </View>
+              )}
+
               <View style={styles.addActions}>
                 <Pressable
-                  onPress={() => {
-                    setNewTodoText('');
-                    setAddModalVisible(false);
-                  }}
-                  style={styles.cancelBtn}
+                  onPress={() => setRecorderVisible(true)}
+                  style={[
+                    styles.voiceAttachBtn,
+                    { backgroundColor: colors.accentSoft },
+                  ]}
                 >
+                  <Ionicons name="mic-outline" size={18} color={colors.accent} />
                   <Text
-                    style={[
-                      styles.cancelBtnText,
-                      { color: colors.textSecondary },
-                    ]}
+                    style={[styles.voiceAttachText, { color: colors.accent }]}
                   >
-                    Cancel
+                    {pendingVoiceMemo ? 'Re-record' : 'Record voice'}
                   </Text>
                 </Pressable>
-                <Pressable
-                  onPress={handleAdd}
-                  style={[
-                    styles.saveBtn,
-                    { backgroundColor: colors.accent },
-                    !newTodoText.trim() && styles.saveBtnDisabled,
-                  ]}
-                  disabled={!newTodoText.trim()}
-                >
-                  <Text style={styles.saveBtnText}>Save</Text>
-                </Pressable>
+
+                <View style={styles.addActionsRight}>
+                  <Pressable
+                    onPress={() => {
+                      setNewTodoText('');
+                      setPendingVoiceMemo(null);
+                      setAddModalVisible(false);
+                    }}
+                    style={styles.cancelBtn}
+                  >
+                    <Text
+                      style={[
+                        styles.cancelBtnText,
+                        { color: colors.textSecondary },
+                      ]}
+                    >
+                      Cancel
+                    </Text>
+                  </Pressable>
+                  <Pressable
+                    onPress={handleAdd}
+                    style={[
+                      styles.saveBtn,
+                      { backgroundColor: colors.accent },
+                      !newTodoText.trim() &&
+                        !pendingVoiceMemo &&
+                        styles.saveBtnDisabled,
+                    ]}
+                    disabled={!newTodoText.trim() && !pendingVoiceMemo}
+                  >
+                    <Text style={styles.saveBtnText}>Save</Text>
+                  </Pressable>
+                </View>
               </View>
             </Pressable>
           </Pressable>
         </KeyboardAvoidingView>
       </Modal>
+
+      <VoiceRecorderModal
+        visible={recorderVisible}
+        onClose={() => setRecorderVisible(false)}
+        onSave={(memo) => setPendingVoiceMemo(memo)}
+      />
 
       <SettingsModal
         visible={settingsVisible}
@@ -417,9 +462,30 @@ const styles = StyleSheet.create({
   },
   addActions: {
     flexDirection: 'row',
-    justifyContent: 'flex-end',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     gap: 10,
     marginTop: 14,
+  },
+  addActionsRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  pendingVoice: {
+    marginTop: 10,
+  },
+  voiceAttachBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+    borderRadius: 10,
+  },
+  voiceAttachText: {
+    fontSize: 13.5,
+    fontWeight: '600',
   },
   cancelBtn: {
     paddingHorizontal: 16,

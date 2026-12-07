@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useNotepad } from '@/context/NotepadContext';
 import { Note } from '@/types/notepad';
-import { formatCardDate } from '@/utils/date';
+import { formatCardDate, formatDuration } from '@/utils/date';
 
 interface NoteCardProps {
   note: Note;
@@ -26,6 +26,9 @@ export function NoteCard({
   const hasTitle = note.title.trim().length > 0;
   const hasChecklist = note.checklist.length > 0;
   const hasContent = note.content.trim().length > 0;
+  const voiceMemos = note.voiceMemos ?? [];
+  const hasVoice = voiceMemos.length > 0;
+  const totalVoiceMs = voiceMemos.reduce((sum, m) => sum + m.durationMs, 0);
   const visibleChecklist = note.checklist.slice(0, 4);
   const remainingCount = note.checklist.length - visibleChecklist.length;
 
@@ -138,7 +141,23 @@ export function NoteCard({
         </Text>
       )}
 
-      {!hasTitle && !hasChecklist && !hasContent && (
+      {hasVoice && (
+        <View
+          style={[
+            styles.voiceBadge,
+            { backgroundColor: colors.accentSoft },
+          ]}
+        >
+          <Ionicons name="mic" size={12} color={colors.accent} />
+          <Text style={[styles.voiceBadgeText, { color: colors.accent }]}>
+            {voiceMemos.length === 1
+              ? `Voice note · ${formatDuration(totalVoiceMs)}`
+              : `${voiceMemos.length} voice notes · ${formatDuration(totalVoiceMs)}`}
+          </Text>
+        </View>
+      )}
+
+      {!hasTitle && !hasChecklist && !hasContent && !hasVoice && (
         <Text style={[styles.emptyPreview, { color: colors.textMuted }]}>
           Empty note
         </Text>
@@ -221,6 +240,20 @@ const styles = StyleSheet.create({
   },
   bodyAfterChecklist: {
     marginTop: 6,
+  },
+  voiceBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 5,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+    marginTop: 8,
+  },
+  voiceBadgeText: {
+    fontSize: 11.5,
+    fontWeight: '600',
   },
   emptyPreview: {
     fontSize: 13,
