@@ -10,6 +10,7 @@ const KEYS = {
 } as const;
 
 export const DEFAULT_SETTINGS: AppSettings = {
+  themeMode: 'dark',
   layoutMode: 'grid',
   sortOrder: 'updated',
   hapticsEnabled: true,

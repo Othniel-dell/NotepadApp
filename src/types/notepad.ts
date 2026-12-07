@@ -31,8 +31,10 @@ export interface Folder {
 
 export type LayoutMode = 'grid' | 'list';
 export type SortOrder = 'updated' | 'created' | 'title';
+export type ThemeMode = 'dark' | 'light';
 
 export interface AppSettings {
+  themeMode: ThemeMode;
   layoutMode: LayoutMode;
   sortOrder: SortOrder;
   hapticsEnabled: boolean;

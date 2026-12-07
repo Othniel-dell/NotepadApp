@@ -15,7 +15,6 @@ import {
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Colors } from '@/theme/colors';
 import { useNotepad } from '@/context/NotepadContext';
 import { ChecklistItem } from '@/types/notepad';
 import { formatEditorDate } from '@/utils/date';
@@ -28,6 +27,7 @@ export default function NoteEditorScreen() {
     notes,
     folders,
     activeFolder,
+    colors,
     upsertNote,
     deleteNotes,
     triggerHaptic,
@@ -172,7 +172,10 @@ export default function NoteEditorScreen() {
   }, [folderId, folders]);
 
   return (
-    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+    <SafeAreaView
+      style={[styles.container, { backgroundColor: colors.background }]}
+      edges={['top', 'bottom']}
+    >
       <View style={styles.topBar}>
         <Pressable
           onPress={handleBack}
@@ -180,7 +183,7 @@ export default function NoteEditorScreen() {
           style={styles.iconBtn}
           accessibilityLabel="Go back"
         >
-          <Ionicons name="arrow-back" size={23} color={Colors.textPrimary} />
+          <Ionicons name="arrow-back" size={23} color={colors.textPrimary} />
         </Pressable>
 
         <View style={styles.topActions}>
@@ -196,7 +199,7 @@ export default function NoteEditorScreen() {
             <Ionicons
               name={pinned ? 'pin' : 'pin-outline'}
               size={21}
-              color={pinned ? Colors.accent : Colors.textPrimary}
+              color={pinned ? colors.accent : colors.textPrimary}
             />
           </Pressable>
 
@@ -209,7 +212,7 @@ export default function NoteEditorScreen() {
             <Ionicons
               name="share-outline"
               size={21}
-              color={Colors.textPrimary}
+              color={colors.textPrimary}
             />
           </Pressable>
 
@@ -219,7 +222,7 @@ export default function NoteEditorScreen() {
             style={styles.iconBtn}
             accessibilityLabel="Delete note"
           >
-            <Ionicons name="trash-outline" size={21} color={Colors.danger} />
+            <Ionicons name="trash-outline" size={21} color={colors.danger} />
           </Pressable>
         </View>
       </View>
@@ -235,19 +238,23 @@ export default function NoteEditorScreen() {
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.metaRow}>
-            <Text style={styles.metaText}>
+            <Text style={[styles.metaText, { color: colors.textMuted }]}>
               {formatEditorDate(updatedAt)}  |  {charCount} characters
             </Text>
             <Pressable
               onPress={() => setFolderModalOpen(true)}
-              style={styles.folderPill}
+              style={[styles.folderPill, { backgroundColor: colors.surface }]}
             >
               <Ionicons
                 name="folder-outline"
                 size={13}
-                color={Colors.textSecondary}
+                color={colors.textSecondary}
               />
-              <Text style={styles.folderPillText}>{folderLabel}</Text>
+              <Text
+                style={[styles.folderPillText, { color: colors.textSecondary }]}
+              >
+                {folderLabel}
+              </Text>
             </Pressable>
           </View>
 
@@ -255,8 +262,8 @@ export default function NoteEditorScreen() {
             value={title}
             onChangeText={setTitle}
             placeholder="Title"
-            placeholderTextColor={Colors.textMuted}
-            style={styles.titleInput}
+            placeholderTextColor={colors.textMuted}
+            style={[styles.titleInput, { color: colors.textPrimary }]}
             multiline
             autoFocus={isNewParam}
           />
@@ -264,13 +271,20 @@ export default function NoteEditorScreen() {
           {checklist.length > 0 && (
             <View style={styles.checklistSection}>
               {checklist.map((item) => (
-                <View key={item.id} style={styles.checkRow}>
+                <View
+                  key={item.id}
+                  style={[styles.checkRow, { backgroundColor: colors.surface }]}
+                >
                   <Pressable
                     onPress={() => toggleChecklistItem(item.id)}
                     hitSlop={6}
                     style={[
                       styles.checkbox,
-                      item.done && styles.checkboxDone,
+                      { borderColor: colors.checkboxBorder },
+                      item.done && {
+                        backgroundColor: colors.accent,
+                        borderColor: colors.accent,
+                      },
                     ]}
                   >
                     {item.done && (
@@ -281,10 +295,14 @@ export default function NoteEditorScreen() {
                     value={item.text}
                     onChangeText={(text) => updateChecklistText(item.id, text)}
                     placeholder="List item"
-                    placeholderTextColor={Colors.textMuted}
+                    placeholderTextColor={colors.textMuted}
                     style={[
                       styles.checkInput,
-                      item.done && styles.checkInputDone,
+                      { color: colors.textPrimary },
+                      item.done && [
+                        styles.checkInputDone,
+                        { color: colors.textMuted },
+                      ],
                     ]}
                     returnKeyType="next"
                     onSubmitEditing={addChecklistItem}
@@ -294,7 +312,11 @@ export default function NoteEditorScreen() {
                     hitSlop={8}
                     style={styles.removeCheckBtn}
                   >
-                    <Ionicons name="close" size={16} color={Colors.textMuted} />
+                    <Ionicons
+                      name="close"
+                      size={16}
+                      color={colors.textMuted}
+                    />
                   </Pressable>
                 </View>
               ))}
@@ -303,8 +325,10 @@ export default function NoteEditorScreen() {
                 onPress={addChecklistItem}
                 style={styles.addCheckRow}
               >
-                <Ionicons name="add" size={18} color={Colors.accent} />
-                <Text style={styles.addCheckText}>Add item</Text>
+                <Ionicons name="add" size={18} color={colors.accent} />
+                <Text style={[styles.addCheckText, { color: colors.accent }]}>
+                  Add item
+                </Text>
               </Pressable>
             </View>
           )}
@@ -313,21 +337,31 @@ export default function NoteEditorScreen() {
             value={content}
             onChangeText={setContent}
             placeholder="Start typing..."
-            placeholderTextColor={Colors.textMuted}
-            style={styles.bodyInput}
+            placeholderTextColor={colors.textMuted}
+            style={[styles.bodyInput, { color: colors.textPrimary }]}
             multiline
             textAlignVertical="top"
           />
         </ScrollView>
 
-        <View style={styles.bottomToolbar}>
+        <View
+          style={[
+            styles.bottomToolbar,
+            {
+              borderTopColor: colors.borderSubtle,
+              backgroundColor: colors.background,
+            },
+          ]}
+        >
           <Pressable onPress={addChecklistItem} style={styles.toolbarBtn}>
             <Ionicons
               name="checkbox-outline"
               size={20}
-              color={Colors.textSecondary}
+              color={colors.textSecondary}
             />
-            <Text style={styles.toolbarText}>Add checklist item</Text>
+            <Text style={[styles.toolbarText, { color: colors.textSecondary }]}>
+              Add checklist item
+            </Text>
           </Pressable>
         </View>
       </KeyboardAvoidingView>
@@ -339,11 +373,22 @@ export default function NoteEditorScreen() {
         onRequestClose={() => setFolderModalOpen(false)}
       >
         <Pressable
-          style={styles.modalBackdrop}
+          style={[
+            styles.modalBackdrop,
+            { backgroundColor: colors.modalBackdrop },
+          ]}
           onPress={() => setFolderModalOpen(false)}
         >
-          <Pressable style={styles.modalSheet} onPress={() => {}}>
-            <Text style={styles.modalTitle}>Move to folder</Text>
+          <Pressable
+            style={[
+              styles.modalSheet,
+              { backgroundColor: colors.surface, borderColor: colors.border },
+            ]}
+            onPress={() => {}}
+          >
+            <Text style={[styles.modalTitle, { color: colors.textPrimary }]}>
+              Move to folder
+            </Text>
             <Pressable
               onPress={() => {
                 setFolderId(null);
@@ -351,12 +396,16 @@ export default function NoteEditorScreen() {
               }}
               style={[
                 styles.folderOption,
-                folderId === null && styles.folderOptionSelected,
+                folderId === null && { backgroundColor: colors.accentSoft },
               ]}
             >
-              <Text style={styles.folderOptionText}>Uncategorized</Text>
+              <Text
+                style={[styles.folderOptionText, { color: colors.textPrimary }]}
+              >
+                Uncategorized
+              </Text>
               {folderId === null && (
-                <Ionicons name="checkmark" size={18} color={Colors.accent} />
+                <Ionicons name="checkmark" size={18} color={colors.accent} />
               )}
             </Pressable>
             {folders.map((folder) => {
@@ -370,15 +419,22 @@ export default function NoteEditorScreen() {
                   }}
                   style={[
                     styles.folderOption,
-                    selected && styles.folderOptionSelected,
+                    selected && { backgroundColor: colors.accentSoft },
                   ]}
                 >
-                  <Text style={styles.folderOptionText}>{folder.name}</Text>
+                  <Text
+                    style={[
+                      styles.folderOptionText,
+                      { color: colors.textPrimary },
+                    ]}
+                  >
+                    {folder.name}
+                  </Text>
                   {selected && (
                     <Ionicons
                       name="checkmark"
                       size={18}
-                      color={Colors.accent}
+                      color={colors.accent}
                     />
                   )}
                 </Pressable>
@@ -394,7 +450,6 @@ export default function NoteEditorScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.background,
   },
   flex: {
     flex: 1,
@@ -427,24 +482,20 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   metaText: {
-    color: Colors.textMuted,
     fontSize: 12,
   },
   folderPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: Colors.surface,
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 12,
   },
   folderPillText: {
-    color: Colors.textSecondary,
     fontSize: 12,
   },
   titleInput: {
-    color: Colors.textPrimary,
     fontSize: 23,
     fontWeight: '700',
     lineHeight: 30,
@@ -459,7 +510,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: Colors.surface,
     borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 8,
@@ -469,22 +519,15 @@ const styles = StyleSheet.create({
     height: 20,
     borderRadius: 5,
     borderWidth: 1.5,
-    borderColor: Colors.checkboxBorder,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  checkboxDone: {
-    backgroundColor: Colors.accent,
-    borderColor: Colors.accent,
-  },
   checkInput: {
     flex: 1,
-    color: Colors.textPrimary,
     fontSize: 15,
     paddingVertical: 2,
   },
   checkInputDone: {
-    color: Colors.textMuted,
     textDecorationLine: 'line-through',
   },
   removeCheckBtn: {
@@ -498,14 +541,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   addCheckText: {
-    color: Colors.accent,
     fontSize: 14,
     fontWeight: '500',
   },
   bodyInput: {
     flex: 1,
     minHeight: 260,
-    color: Colors.textPrimary,
     fontSize: 16,
     lineHeight: 24,
     padding: 0,
@@ -514,10 +555,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: Colors.borderSubtle,
     paddingHorizontal: 16,
     paddingVertical: 10,
-    backgroundColor: Colors.background,
   },
   toolbarBtn: {
     flexDirection: 'row',
@@ -527,24 +566,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
   },
   toolbarText: {
-    color: Colors.textSecondary,
     fontSize: 14,
   },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.68)',
     justifyContent: 'center',
     paddingHorizontal: 24,
   },
   modalSheet: {
-    backgroundColor: Colors.surface,
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: Colors.border,
   },
   modalTitle: {
-    color: Colors.textPrimary,
     fontSize: 16,
     fontWeight: '600',
     marginBottom: 12,
@@ -557,11 +591,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     borderRadius: 10,
   },
-  folderOptionSelected: {
-    backgroundColor: Colors.accentSoft,
-  },
   folderOptionText: {
-    color: Colors.textPrimary,
     fontSize: 15,
   },
 });

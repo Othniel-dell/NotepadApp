@@ -22,6 +22,7 @@ import {
   saveSettings,
   saveTodos,
 } from '@/storage/notepadStorage';
+import { DarkColors, LightColors, ThemeColors } from '@/theme/colors';
 import { createId } from '@/utils/id';
 
 export type FolderFilter = 'all' | 'pinned' | 'uncategorized' | string;
@@ -41,6 +42,7 @@ interface NotepadContextValue {
   todos: TodoItem[];
   folders: Folder[];
   settings: AppSettings;
+  colors: ThemeColors;
   activeFolder: FolderFilter;
   setActiveFolder: (filter: FolderFilter) => void;
   upsertNote: (input: NoteUpsertInput) => Note;
@@ -317,6 +319,11 @@ export function NotepadProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
+  const colors = useMemo(
+    () => (settings.themeMode === 'light' ? LightColors : DarkColors),
+    [settings.themeMode]
+  );
+
   const value = useMemo<NotepadContextValue>(
     () => ({
       isLoading,
@@ -324,6 +331,7 @@ export function NotepadProvider({ children }: { children: React.ReactNode }) {
       todos,
       folders,
       settings,
+      colors,
       activeFolder,
       setActiveFolder,
       upsertNote,
@@ -347,6 +355,7 @@ export function NotepadProvider({ children }: { children: React.ReactNode }) {
       todos,
       folders,
       settings,
+      colors,
       activeFolder,
       upsertNote,
       deleteNotes,

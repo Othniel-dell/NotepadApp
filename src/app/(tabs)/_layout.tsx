@@ -3,9 +3,10 @@ import { Platform, StyleSheet } from 'react-native';
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Colors } from '@/theme/colors';
+import { useNotepad } from '@/context/NotepadContext';
 
 export default function TabLayout() {
+  const { colors } = useNotepad();
   const insets = useSafeAreaInsets();
   const bottomPad = Math.max(insets.bottom, Platform.OS === 'ios' ? 16 : 8);
 
@@ -13,11 +14,11 @@ export default function TabLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: Colors.accent,
-        tabBarInactiveTintColor: Colors.textSecondary,
+        tabBarActiveTintColor: colors.accent,
+        tabBarInactiveTintColor: colors.textSecondary,
         tabBarStyle: {
-          backgroundColor: Colors.background,
-          borderTopColor: Colors.borderSubtle,
+          backgroundColor: colors.background,
+          borderTopColor: colors.borderSubtle,
           borderTopWidth: StyleSheet.hairlineWidth,
           height: 54 + bottomPad,
           paddingTop: 6,
@@ -38,7 +39,7 @@ export default function TabLayout() {
             <Ionicons
               name={focused ? 'document-text' : 'document-text-outline'}
               size={22}
-              color={focused ? Colors.accent : Colors.textSecondary}
+              color={focused ? colors.accent : colors.textSecondary}
             />
           ),
         }}
@@ -51,7 +52,7 @@ export default function TabLayout() {
             <Ionicons
               name={focused ? 'checkmark-circle' : 'checkmark-circle-outline'}
               size={22}
-              color={focused ? Colors.accent : Colors.textSecondary}
+              color={focused ? colors.accent : colors.textSecondary}
             />
           ),
         }}

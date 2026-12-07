@@ -4,12 +4,11 @@ import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { NotepadProvider, useNotepad } from '@/context/NotepadContext';
-import { Colors } from '@/theme/colors';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 function RootNavigator() {
-  const { isLoading } = useNotepad();
+  const { isLoading, settings, colors } = useNotepad();
 
   useEffect(() => {
     if (!isLoading) {
@@ -19,11 +18,11 @@ function RootNavigator() {
 
   return (
     <>
-      <StatusBar style="light" />
+      <StatusBar style={settings.themeMode === 'dark' ? 'light' : 'dark'} />
       <Stack
         screenOptions={{
           headerShown: false,
-          contentStyle: { backgroundColor: Colors.background },
+          contentStyle: { backgroundColor: colors.background },
           animation: 'slide_from_right',
         }}
       >

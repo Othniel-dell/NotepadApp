@@ -8,8 +8,8 @@ import {
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors } from '@/theme/colors';
-import { AppSettings, LayoutMode, SortOrder } from '@/types/notepad';
+import { useNotepad } from '@/context/NotepadContext';
+import { AppSettings, LayoutMode, SortOrder, ThemeMode } from '@/types/notepad';
 
 interface SettingsModalProps {
   visible: boolean;
@@ -19,6 +19,11 @@ interface SettingsModalProps {
   completedTodoCount: number;
   onClearCompletedTodos: () => void;
 }
+
+const THEME_OPTIONS: { value: ThemeMode; label: string }[] = [
+  { value: 'dark', label: 'Dark' },
+  { value: 'light', label: 'White' },
+];
 
 const SORT_OPTIONS: { value: SortOrder; label: string }[] = [
   { value: 'updated', label: 'Last modified' },
@@ -39,6 +44,8 @@ export function SettingsModal({
   completedTodoCount,
   onClearCompletedTodos,
 }: SettingsModalProps) {
+  const { colors } = useNotepad();
+
   return (
     <Modal
       visible={visible}
@@ -46,28 +53,50 @@ export function SettingsModal({
       animationType="fade"
       onRequestClose={onClose}
     >
-      <Pressable style={styles.backdrop} onPress={onClose}>
-        <Pressable style={styles.sheet} onPress={() => {}}>
+      <Pressable
+        style={[styles.backdrop, { backgroundColor: colors.modalBackdrop }]}
+        onPress={onClose}
+      >
+        <Pressable
+          style={[
+            styles.sheet,
+            { backgroundColor: colors.surface, borderColor: colors.border },
+          ]}
+          onPress={() => {}}
+        >
           <View style={styles.header}>
-            <Text style={styles.title}>Settings</Text>
+            <Text style={[styles.title, { color: colors.textPrimary }]}>
+              Settings
+            </Text>
             <Pressable onPress={onClose} hitSlop={8}>
-              <Ionicons name="close" size={22} color={Colors.textSecondary} />
+              <Ionicons name="close" size={22} color={colors.textSecondary} />
             </Pressable>
           </View>
 
-          <Text style={styles.sectionLabel}>View</Text>
-          <View style={styles.segmented}>
-            {LAYOUT_OPTIONS.map((opt) => {
-              const active = settings.layoutMode === opt.value;
+          <Text style={[styles.sectionLabel, { color: colors.textMuted }]}>
+            Appearance
+          </Text>
+          <View
+            style={[
+              styles.segmented,
+              { backgroundColor: colors.surfaceElevated },
+            ]}
+          >
+            {THEME_OPTIONS.map((opt) => {
+              const active = settings.themeMode === opt.value;
               return (
                 <Pressable
                   key={opt.value}
-                  onPress={() => onUpdateSettings({ layoutMode: opt.value })}
-                  style={[styles.segment, active && styles.segmentActive]}
+                  onPress={() => onUpdateSettings({ themeMode: opt.value })}
+                  style={[
+                    styles.segment,
+                    active && { backgroundColor: colors.accent },
+                  ]}
                 >
                   <Text
                     style={[
                       styles.segmentText,
+                      { color: active ? '#FFFFFF' : colors.textSecondary },
                       active && styles.segmentTextActive,
                     ]}
                   >
@@ -78,22 +107,70 @@ export function SettingsModal({
             })}
           </View>
 
-          <Text style={styles.sectionLabel}>Sort notes by</Text>
-          <View style={styles.optionGroup}>
+          <Text style={[styles.sectionLabel, { color: colors.textMuted }]}>
+            View
+          </Text>
+          <View
+            style={[
+              styles.segmented,
+              { backgroundColor: colors.surfaceElevated },
+            ]}
+          >
+            {LAYOUT_OPTIONS.map((opt) => {
+              const active = settings.layoutMode === opt.value;
+              return (
+                <Pressable
+                  key={opt.value}
+                  onPress={() => onUpdateSettings({ layoutMode: opt.value })}
+                  style={[
+                    styles.segment,
+                    active && { backgroundColor: colors.accent },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.segmentText,
+                      { color: active ? '#FFFFFF' : colors.textSecondary },
+                      active && styles.segmentTextActive,
+                    ]}
+                  >
+                    {opt.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          <Text style={[styles.sectionLabel, { color: colors.textMuted }]}>
+            Sort notes by
+          </Text>
+          <View
+            style={[
+              styles.optionGroup,
+              { backgroundColor: colors.surfaceElevated },
+            ]}
+          >
             {SORT_OPTIONS.map((opt) => {
               const active = settings.sortOrder === opt.value;
               return (
                 <Pressable
                   key={opt.value}
                   onPress={() => onUpdateSettings({ sortOrder: opt.value })}
-                  style={styles.optionRow}
+                  style={[
+                    styles.optionRow,
+                    { borderBottomColor: colors.border },
+                  ]}
                 >
-                  <Text style={styles.optionText}>{opt.label}</Text>
+                  <Text
+                    style={[styles.optionText, { color: colors.textPrimary }]}
+                  >
+                    {opt.label}
+                  </Text>
                   {active && (
                     <Ionicons
                       name="checkmark"
                       size={18}
-                      color={Colors.accent}
+                      color={colors.accent}
                     />
                   )}
                 </Pressable>
@@ -101,17 +178,24 @@ export function SettingsModal({
             })}
           </View>
 
-          <View style={styles.switchRow}>
+          <View
+            style={[
+              styles.switchRow,
+              { backgroundColor: colors.surfaceElevated },
+            ]}
+          >
             <View>
-              <Text style={styles.optionText}>Haptic feedback</Text>
-              <Text style={styles.optionSub}>
+              <Text style={[styles.optionText, { color: colors.textPrimary }]}>
+                Haptic feedback
+              </Text>
+              <Text style={[styles.optionSub, { color: colors.textMuted }]}>
                 Subtle vibration when checking items
               </Text>
             </View>
             <Switch
               value={settings.hapticsEnabled}
               onValueChange={(v) => onUpdateSettings({ hapticsEnabled: v })}
-              trackColor={{ false: '#3A3A3C', true: Colors.accent }}
+              trackColor={{ false: colors.switchTrackOff, true: colors.accent }}
               thumbColor="#FFFFFF"
             />
           </View>
@@ -124,11 +208,12 @@ export function SettingsModal({
               }}
               style={({ pressed }) => [
                 styles.dangerBtn,
+                { backgroundColor: colors.dangerSoft },
                 pressed && styles.dangerBtnPressed,
               ]}
             >
-              <Ionicons name="trash-outline" size={17} color={Colors.danger} />
-              <Text style={styles.dangerText}>
+              <Ionicons name="trash-outline" size={17} color={colors.danger} />
+              <Text style={[styles.dangerText, { color: colors.danger }]}>
                 Clear {completedTodoCount} completed to-do
                 {completedTodoCount === 1 ? '' : 's'}
               </Text>
@@ -143,16 +228,13 @@ export function SettingsModal({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.68)',
     justifyContent: 'center',
     paddingHorizontal: 20,
   },
   sheet: {
-    backgroundColor: Colors.surface,
     borderRadius: 20,
     padding: 18,
     borderWidth: 1,
-    borderColor: Colors.border,
   },
   header: {
     flexDirection: 'row',
@@ -161,12 +243,10 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   title: {
-    color: Colors.textPrimary,
     fontSize: 18,
     fontWeight: '700',
   },
   sectionLabel: {
-    color: Colors.textMuted,
     fontSize: 12,
     fontWeight: '600',
     textTransform: 'uppercase',
@@ -176,7 +256,6 @@ const styles = StyleSheet.create({
   },
   segmented: {
     flexDirection: 'row',
-    backgroundColor: Colors.surfaceElevated,
     borderRadius: 12,
     padding: 3,
     marginBottom: 14,
@@ -187,20 +266,14 @@ const styles = StyleSheet.create({
     borderRadius: 9,
     alignItems: 'center',
   },
-  segmentActive: {
-    backgroundColor: Colors.accent,
-  },
   segmentText: {
-    color: Colors.textSecondary,
     fontSize: 14,
     fontWeight: '500',
   },
   segmentTextActive: {
-    color: '#FFFFFF',
     fontWeight: '600',
   },
   optionGroup: {
-    backgroundColor: Colors.surfaceElevated,
     borderRadius: 12,
     marginBottom: 14,
     overflow: 'hidden',
@@ -212,14 +285,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 12,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: Colors.border,
   },
   optionText: {
-    color: Colors.textPrimary,
     fontSize: 15,
   },
   optionSub: {
-    color: Colors.textMuted,
     fontSize: 12,
     marginTop: 2,
   },
@@ -227,7 +297,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: Colors.surfaceElevated,
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 12,
@@ -238,7 +307,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: Colors.dangerSoft,
     borderRadius: 12,
     paddingVertical: 12,
     marginTop: 4,
@@ -247,7 +315,6 @@ const styles = StyleSheet.create({
     opacity: 0.8,
   },
   dangerText: {
-    color: Colors.danger,
     fontSize: 14,
     fontWeight: '600',
   },

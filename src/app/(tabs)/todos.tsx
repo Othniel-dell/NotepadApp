@@ -12,7 +12,6 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Colors } from '@/theme/colors';
 import { useNotepad } from '@/context/NotepadContext';
 import { TodoRow } from '@/components/TodoRow';
 import { FAB } from '@/components/FAB';
@@ -22,6 +21,7 @@ export default function TodosScreen() {
   const {
     todos,
     settings,
+    colors,
     addTodo,
     toggleTodo,
     deleteTodo,
@@ -55,9 +55,35 @@ export default function TodosScreen() {
     setAddModalVisible(false);
   };
 
+  const toggleThemeMode = () => {
+    triggerHaptic('selection');
+    updateSettings({
+      themeMode: settings.themeMode === 'dark' ? 'light' : 'dark',
+    });
+  };
+
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
+    <SafeAreaView
+      style={[styles.container, { backgroundColor: colors.background }]}
+      edges={['top']}
+    >
       <View style={styles.topUtilityRow}>
+        <Pressable
+          onPress={toggleThemeMode}
+          hitSlop={10}
+          style={styles.iconBtn}
+          accessibilityLabel="Toggle dark or white theme"
+        >
+          <Ionicons
+            name={
+              settings.themeMode === 'dark'
+                ? 'sunny-outline'
+                : 'moon-outline'
+            }
+            size={21}
+            color={colors.textPrimary}
+          />
+        </Pressable>
         <Pressable
           onPress={() => setSettingsVisible(true)}
           hitSlop={10}
@@ -67,23 +93,30 @@ export default function TodosScreen() {
           <Ionicons
             name="settings-outline"
             size={22}
-            color={Colors.textPrimary}
+            color={colors.textPrimary}
           />
         </Pressable>
       </View>
 
       <View style={styles.titleRow}>
-        <Text style={styles.headerTitle}>To-do</Text>
+        <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>
+          To-do
+        </Text>
       </View>
 
-      <View style={styles.searchContainer}>
-        <Ionicons name="search" size={18} color={Colors.textMuted} />
+      <View
+        style={[
+          styles.searchContainer,
+          { backgroundColor: colors.surface },
+        ]}
+      >
+        <Ionicons name="search" size={18} color={colors.textMuted} />
         <TextInput
           value={searchQuery}
           onChangeText={setSearchQuery}
           placeholder="Search"
-          placeholderTextColor={Colors.textMuted}
-          style={styles.searchInput}
+          placeholderTextColor={colors.textMuted}
+          style={[styles.searchInput, { color: colors.textPrimary }]}
           returnKeyType="search"
         />
         {searchQuery.length > 0 && (
@@ -91,7 +124,7 @@ export default function TodosScreen() {
             <Ionicons
               name="close-circle"
               size={18}
-              color={Colors.textMuted}
+              color={colors.textMuted}
             />
           </Pressable>
         )}
@@ -102,12 +135,12 @@ export default function TodosScreen() {
           <Ionicons
             name="checkmark-circle-outline"
             size={44}
-            color={Colors.textMuted}
+            color={colors.textMuted}
           />
-          <Text style={styles.emptyTitle}>
+          <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>
             {searchQuery ? 'No matching tasks' : 'No to-dos yet'}
           </Text>
-          <Text style={styles.emptySubtitle}>
+          <Text style={[styles.emptySubtitle, { color: colors.textMuted }]}>
             {searchQuery
               ? 'Try a different keyword'
               : 'Tap + to add a task'}
@@ -138,14 +171,21 @@ export default function TodosScreen() {
                   <Ionicons
                     name={showCompleted ? 'chevron-down' : 'chevron-forward'}
                     size={16}
-                    color={Colors.textSecondary}
+                    color={colors.textSecondary}
                   />
-                  <Text style={styles.completedTitle}>
+                  <Text
+                    style={[
+                      styles.completedTitle,
+                      { color: colors.textSecondary },
+                    ]}
+                  >
                     Completed ({completedTodos.length})
                   </Text>
                 </View>
                 <Pressable onPress={clearCompletedTodos} hitSlop={8}>
-                  <Text style={styles.clearText}>Clear</Text>
+                  <Text style={[styles.clearText, { color: colors.accent }]}>
+                    Clear
+                  </Text>
                 </Pressable>
               </Pressable>
 
@@ -182,17 +222,36 @@ export default function TodosScreen() {
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         >
           <Pressable
-            style={styles.modalBackdropInner}
+            style={[
+              styles.modalBackdropInner,
+              { backgroundColor: colors.modalBackdrop },
+            ]}
             onPress={() => setAddModalVisible(false)}
           >
-            <Pressable style={styles.addSheet} onPress={() => {}}>
-              <Text style={styles.addSheetTitle}>New to-do</Text>
+            <Pressable
+              style={[
+                styles.addSheet,
+                { backgroundColor: colors.surface, borderColor: colors.border },
+              ]}
+              onPress={() => {}}
+            >
+              <Text
+                style={[styles.addSheetTitle, { color: colors.textPrimary }]}
+              >
+                New to-do
+              </Text>
               <TextInput
                 value={newTodoText}
                 onChangeText={setNewTodoText}
                 placeholder="What needs to be done?"
-                placeholderTextColor={Colors.textMuted}
-                style={styles.addInput}
+                placeholderTextColor={colors.textMuted}
+                style={[
+                  styles.addInput,
+                  {
+                    backgroundColor: colors.surfaceElevated,
+                    color: colors.textPrimary,
+                  },
+                ]}
                 autoFocus
                 multiline
                 returnKeyType="done"
@@ -207,12 +266,20 @@ export default function TodosScreen() {
                   }}
                   style={styles.cancelBtn}
                 >
-                  <Text style={styles.cancelBtnText}>Cancel</Text>
+                  <Text
+                    style={[
+                      styles.cancelBtnText,
+                      { color: colors.textSecondary },
+                    ]}
+                  >
+                    Cancel
+                  </Text>
                 </Pressable>
                 <Pressable
                   onPress={handleAdd}
                   style={[
                     styles.saveBtn,
+                    { backgroundColor: colors.accent },
                     !newTodoText.trim() && styles.saveBtnDisabled,
                   ]}
                   disabled={!newTodoText.trim()}
@@ -240,7 +307,6 @@ export default function TodosScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.background,
   },
   topUtilityRow: {
     flexDirection: 'row',
@@ -248,6 +314,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingTop: 6,
+    gap: 14,
   },
   iconBtn: {
     padding: 4,
@@ -258,7 +325,6 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
   },
   headerTitle: {
-    color: Colors.textPrimary,
     fontSize: 30,
     fontWeight: '600',
     letterSpacing: -0.4,
@@ -266,7 +332,6 @@ const styles = StyleSheet.create({
   searchContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.surface,
     marginHorizontal: 14,
     marginBottom: 14,
     borderRadius: 12,
@@ -276,7 +341,6 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
-    color: Colors.textPrimary,
     fontSize: 15,
     paddingVertical: 0,
   },
@@ -301,12 +365,10 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   completedTitle: {
-    color: Colors.textSecondary,
     fontSize: 13.5,
     fontWeight: '600',
   },
   clearText: {
-    color: Colors.accent,
     fontSize: 13.5,
     fontWeight: '500',
   },
@@ -318,13 +380,11 @@ const styles = StyleSheet.create({
     paddingBottom: 60,
   },
   emptyTitle: {
-    color: Colors.textPrimary,
     fontSize: 17,
     fontWeight: '600',
     marginTop: 12,
   },
   emptySubtitle: {
-    color: Colors.textMuted,
     fontSize: 14,
     marginTop: 4,
     textAlign: 'center',
@@ -334,26 +394,20 @@ const styles = StyleSheet.create({
   },
   modalBackdropInner: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.68)',
     justifyContent: 'flex-end',
   },
   addSheet: {
-    backgroundColor: Colors.surface,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     padding: 18,
     borderTopWidth: 1,
-    borderColor: Colors.border,
   },
   addSheetTitle: {
-    color: Colors.textPrimary,
     fontSize: 16,
     fontWeight: '600',
     marginBottom: 12,
   },
   addInput: {
-    backgroundColor: Colors.surfaceElevated,
-    color: Colors.textPrimary,
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 12,
@@ -373,12 +427,10 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   cancelBtnText: {
-    color: Colors.textSecondary,
     fontSize: 15,
     fontWeight: '500',
   },
   saveBtn: {
-    backgroundColor: Colors.accent,
     paddingHorizontal: 20,
     paddingVertical: 10,
     borderRadius: 10,

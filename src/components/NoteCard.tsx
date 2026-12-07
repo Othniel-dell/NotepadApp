@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors } from '@/theme/colors';
+import { useNotepad } from '@/context/NotepadContext';
 import { Note } from '@/types/notepad';
 import { formatCardDate } from '@/utils/date';
 
@@ -22,6 +22,7 @@ export function NoteCard({
   onLongPress,
   onToggleChecklistItem,
 }: NoteCardProps) {
+  const { colors } = useNotepad();
   const hasTitle = note.title.trim().length > 0;
   const hasChecklist = note.checklist.length > 0;
   const hasContent = note.content.trim().length > 0;
@@ -35,20 +36,33 @@ export function NoteCard({
       delayLongPress={260}
       style={({ pressed }) => [
         styles.card,
-        isSelected && styles.cardSelected,
-        pressed && styles.cardPressed,
+        {
+          backgroundColor: isSelected
+            ? colors.selectedCard
+            : pressed
+              ? colors.surfaceElevated
+              : colors.surface,
+          borderColor: isSelected ? colors.accent : 'transparent',
+        },
       ]}
     >
       {(hasTitle || selectionMode) && (
         <View style={styles.titleRow}>
-          <Text style={styles.title} numberOfLines={2}>
+          <Text
+            style={[styles.title, { color: colors.textPrimary }]}
+            numberOfLines={2}
+          >
             {hasTitle ? note.title : 'Untitled'}
           </Text>
           {selectionMode && (
             <View
               style={[
                 styles.selectBadge,
-                isSelected && styles.selectBadgeActive,
+                { borderColor: colors.textSecondary },
+                isSelected && {
+                  backgroundColor: colors.accent,
+                  borderColor: colors.accent,
+                },
               ]}
             >
               {isSelected && (
@@ -75,14 +89,28 @@ export function NoteCard({
               style={styles.checkRow}
             >
               <View
-                style={[styles.checkbox, item.done && styles.checkboxDone]}
+                style={[
+                  styles.checkbox,
+                  { borderColor: colors.checkboxBorder },
+                  item.done && {
+                    backgroundColor: colors.accent,
+                    borderColor: colors.accent,
+                  },
+                ]}
               >
                 {item.done && (
                   <Ionicons name="checkmark" size={11} color="#FFFFFF" />
                 )}
               </View>
               <Text
-                style={[styles.checkText, item.done && styles.checkTextDone]}
+                style={[
+                  styles.checkText,
+                  { color: colors.checklistText },
+                  item.done && [
+                    styles.checkTextDone,
+                    { color: colors.textMuted },
+                  ],
+                ]}
                 numberOfLines={2}
               >
                 {item.text || 'Empty item'}
@@ -90,14 +118,20 @@ export function NoteCard({
             </Pressable>
           ))}
           {remainingCount > 0 && (
-            <Text style={styles.moreItems}>+{remainingCount} more</Text>
+            <Text style={[styles.moreItems, { color: colors.textMuted }]}>
+              +{remainingCount} more
+            </Text>
           )}
         </View>
       )}
 
       {hasContent && (
         <Text
-          style={[styles.body, hasChecklist && styles.bodyAfterChecklist]}
+          style={[
+            styles.body,
+            { color: colors.textSecondary },
+            hasChecklist && styles.bodyAfterChecklist,
+          ]}
           numberOfLines={hasChecklist ? 2 : 4}
         >
           {note.content}
@@ -105,13 +139,17 @@ export function NoteCard({
       )}
 
       {!hasTitle && !hasChecklist && !hasContent && (
-        <Text style={styles.emptyPreview}>Empty note</Text>
+        <Text style={[styles.emptyPreview, { color: colors.textMuted }]}>
+          Empty note
+        </Text>
       )}
 
       <View style={styles.footer}>
-        <Text style={styles.date}>{formatCardDate(note.updatedAt)}</Text>
+        <Text style={[styles.date, { color: colors.textMuted }]}>
+          {formatCardDate(note.updatedAt)}
+        </Text>
         {note.pinned && (
-          <Ionicons name="pin" size={12} color={Colors.accent} />
+          <Ionicons name="pin" size={12} color={colors.accent} />
         )}
       </View>
     </Pressable>
@@ -120,19 +158,10 @@ export function NoteCard({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: Colors.surface,
     borderRadius: 14,
     padding: 14,
     marginBottom: 10,
     borderWidth: 1,
-    borderColor: 'transparent',
-  },
-  cardSelected: {
-    borderColor: Colors.accent,
-    backgroundColor: '#1E2433',
-  },
-  cardPressed: {
-    backgroundColor: Colors.surfaceElevated,
   },
   titleRow: {
     flexDirection: 'row',
@@ -143,7 +172,6 @@ const styles = StyleSheet.create({
   },
   title: {
     flex: 1,
-    color: Colors.textPrimary,
     fontSize: 15.5,
     fontWeight: '600',
     lineHeight: 21,
@@ -153,14 +181,9 @@ const styles = StyleSheet.create({
     height: 18,
     borderRadius: 9,
     borderWidth: 1.5,
-    borderColor: Colors.textSecondary,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 2,
-  },
-  selectBadgeActive: {
-    backgroundColor: Colors.accent,
-    borderColor: Colors.accent,
   },
   checklistContainer: {
     gap: 6,
@@ -176,32 +199,23 @@ const styles = StyleSheet.create({
     height: 16,
     borderRadius: 4,
     borderWidth: 1.4,
-    borderColor: Colors.checkboxBorder,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 2,
   },
-  checkboxDone: {
-    backgroundColor: Colors.accent,
-    borderColor: Colors.accent,
-  },
   checkText: {
     flex: 1,
-    color: '#B5B5BA',
     fontSize: 13.5,
     lineHeight: 19,
   },
   checkTextDone: {
-    color: Colors.textMuted,
     textDecorationLine: 'line-through',
   },
   moreItems: {
-    color: Colors.textMuted,
     fontSize: 12,
     marginTop: 2,
   },
   body: {
-    color: Colors.textSecondary,
     fontSize: 13.5,
     lineHeight: 19,
   },
@@ -209,7 +223,6 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   emptyPreview: {
-    color: Colors.textMuted,
     fontSize: 13,
     fontStyle: 'italic',
   },
@@ -220,7 +233,6 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   date: {
-    color: Colors.textMuted,
     fontSize: 11.5,
   },
 });

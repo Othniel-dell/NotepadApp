@@ -11,7 +11,6 @@ import {
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Colors } from '@/theme/colors';
 import { useNotepad } from '@/context/NotepadContext';
 import { Note } from '@/types/notepad';
 import { MasonryGrid } from '@/components/MasonryGrid';
@@ -27,6 +26,7 @@ export default function NotesScreen() {
     todos,
     folders,
     settings,
+    colors,
     activeFolder,
     setActiveFolder,
     deleteNotes,
@@ -153,10 +153,20 @@ export default function NotesScreen() {
     });
   };
 
+  const toggleThemeMode = () => {
+    triggerHaptic('selection');
+    updateSettings({
+      themeMode: settings.themeMode === 'dark' ? 'light' : 'dark',
+    });
+  };
+
   const completedTodoCount = todos.filter((t) => t.done).length;
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
+    <SafeAreaView
+      style={[styles.container, { backgroundColor: colors.background }]}
+      edges={['top']}
+    >
       {selectionMode ? (
         <View style={styles.selectionBar}>
           <Pressable
@@ -164,9 +174,11 @@ export default function NotesScreen() {
             hitSlop={8}
             style={styles.iconBtn}
           >
-            <Ionicons name="close" size={24} color={Colors.textPrimary} />
+            <Ionicons name="close" size={24} color={colors.textPrimary} />
           </Pressable>
-          <Text style={styles.selectionTitle}>
+          <Text
+            style={[styles.selectionTitle, { color: colors.textPrimary }]}
+          >
             {selectedIds.size} selected
           </Text>
           <View style={styles.selectionActions}>
@@ -180,7 +192,7 @@ export default function NotesScreen() {
               <Ionicons
                 name="checkmark-done-outline"
                 size={22}
-                color={Colors.textPrimary}
+                color={colors.textPrimary}
               />
             </Pressable>
             <Pressable
@@ -191,7 +203,7 @@ export default function NotesScreen() {
               <Ionicons
                 name="pin-outline"
                 size={21}
-                color={Colors.textPrimary}
+                color={colors.textPrimary}
               />
             </Pressable>
             <Pressable
@@ -199,13 +211,29 @@ export default function NotesScreen() {
               hitSlop={8}
               style={styles.iconBtn}
             >
-              <Ionicons name="trash-outline" size={21} color={Colors.danger} />
+              <Ionicons name="trash-outline" size={21} color={colors.danger} />
             </Pressable>
           </View>
         </View>
       ) : (
         <>
           <View style={styles.topUtilityRow}>
+            <Pressable
+              onPress={toggleThemeMode}
+              hitSlop={10}
+              style={styles.iconBtn}
+              accessibilityLabel="Toggle dark or white theme"
+            >
+              <Ionicons
+                name={
+                  settings.themeMode === 'dark'
+                    ? 'sunny-outline'
+                    : 'moon-outline'
+                }
+                size={21}
+                color={colors.textPrimary}
+              />
+            </Pressable>
             <Pressable
               onPress={toggleLayoutMode}
               hitSlop={10}
@@ -219,7 +247,7 @@ export default function NotesScreen() {
                     : 'list-outline'
                 }
                 size={22}
-                color={Colors.textPrimary}
+                color={colors.textPrimary}
               />
             </Pressable>
             <Pressable
@@ -231,7 +259,7 @@ export default function NotesScreen() {
               <Ionicons
                 name="settings-outline"
                 size={22}
-                color={Colors.textPrimary}
+                color={colors.textPrimary}
               />
             </Pressable>
           </View>
@@ -244,13 +272,16 @@ export default function NotesScreen() {
                 pressed && { opacity: 0.75 },
               ]}
             >
-              <Text style={styles.headerTitle} numberOfLines={1}>
+              <Text
+                style={[styles.headerTitle, { color: colors.textPrimary }]}
+                numberOfLines={1}
+              >
                 {activeFolderLabel}
               </Text>
               <Ionicons
                 name="caret-down"
                 size={13}
-                color={Colors.textSecondary}
+                color={colors.textSecondary}
                 style={styles.caret}
               />
             </Pressable>
@@ -258,14 +289,19 @@ export default function NotesScreen() {
         </>
       )}
 
-      <View style={styles.searchContainer}>
-        <Ionicons name="search" size={18} color={Colors.textMuted} />
+      <View
+        style={[
+          styles.searchContainer,
+          { backgroundColor: colors.surface },
+        ]}
+      >
+        <Ionicons name="search" size={18} color={colors.textMuted} />
         <TextInput
           value={searchQuery}
           onChangeText={setSearchQuery}
           placeholder="Search"
-          placeholderTextColor={Colors.textMuted}
-          style={styles.searchInput}
+          placeholderTextColor={colors.textMuted}
+          style={[styles.searchInput, { color: colors.textPrimary }]}
           returnKeyType="search"
           clearButtonMode="never"
         />
@@ -274,7 +310,7 @@ export default function NotesScreen() {
             <Ionicons
               name="close-circle"
               size={18}
-              color={Colors.textMuted}
+              color={colors.textMuted}
             />
           </Pressable>
         )}
@@ -282,19 +318,19 @@ export default function NotesScreen() {
 
       {isLoading ? (
         <View style={styles.centerState}>
-          <ActivityIndicator size="small" color={Colors.accent} />
+          <ActivityIndicator size="small" color={colors.accent} />
         </View>
       ) : filteredNotes.length === 0 ? (
         <View style={styles.centerState}>
           <Ionicons
             name="document-text-outline"
             size={44}
-            color={Colors.textMuted}
+            color={colors.textMuted}
           />
-          <Text style={styles.emptyTitle}>
+          <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>
             {searchQuery ? 'No matching notes' : 'No notes yet'}
           </Text>
-          <Text style={styles.emptySubtitle}>
+          <Text style={[styles.emptySubtitle, { color: colors.textMuted }]}>
             {searchQuery
               ? 'Try a different keyword'
               : 'Tap + to write your first note'}
@@ -348,7 +384,6 @@ export default function NotesScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.background,
   },
   topUtilityRow: {
     flexDirection: 'row',
@@ -373,7 +408,6 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   headerTitle: {
-    color: Colors.textPrimary,
     fontSize: 30,
     fontWeight: '600',
     letterSpacing: -0.4,
@@ -391,7 +425,6 @@ const styles = StyleSheet.create({
   selectionTitle: {
     flex: 1,
     marginLeft: 12,
-    color: Colors.textPrimary,
     fontSize: 18,
     fontWeight: '600',
   },
@@ -403,7 +436,6 @@ const styles = StyleSheet.create({
   searchContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.surface,
     marginHorizontal: 14,
     marginBottom: 14,
     borderRadius: 12,
@@ -413,7 +445,6 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
-    color: Colors.textPrimary,
     fontSize: 15,
     paddingVertical: 0,
   },
@@ -425,13 +456,11 @@ const styles = StyleSheet.create({
     paddingBottom: 60,
   },
   emptyTitle: {
-    color: Colors.textPrimary,
     fontSize: 17,
     fontWeight: '600',
     marginTop: 12,
   },
   emptySubtitle: {
-    color: Colors.textMuted,
     fontSize: 14,
     marginTop: 4,
     textAlign: 'center',
